@@ -11,8 +11,22 @@ permissions:
   contents: read
 
 jobs:
+  runner-diagnostics:
+    name: Verify GitHub runner availability
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Report runner environment
+        run: |
+          echo "Runner: $RUNNER_OS / $RUNNER_ARCH"
+          java -version
+          command -v curl
+          command -v jq
+          command -v unzip
+
   build-venu3:
     name: Compile GoldLuxe for Venu 3
+    needs: runner-diagnostics
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -30,6 +44,12 @@ jobs:
         with:
           sdk-version: "9.3.1"
           install-devices: "true"
+
+      - name: Verify Venu 3 device definition
+        shell: bash
+        run: |
+          test -d "$HOME/.Garmin/ConnectIQ/Devices/venu3"
+          find "$HOME/.Garmin/ConnectIQ/Devices/venu3" -maxdepth 2 -type f | head -20
 
       - name: Create temporary CI signing key
         run: |
