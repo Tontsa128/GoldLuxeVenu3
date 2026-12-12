@@ -243,7 +243,7 @@ class GoldLuxeFace extends WatchUi.WatchFace {
         drawMetric(dc, cx - radius * 0.48, cy + radius * 0.61,
             "STEPS", readSteps(), WHITE);
         drawMetric(dc, cx + radius * 0.48, cy + radius * 0.61,
-            "MESSAGES", readNotificationCount(), GREEN);
+            "NOTIFS", readNotificationCount(), GREEN);
         drawMetric(dc, cx, cy + radius * 0.78,
             "BATTERY", readBattery(), GREEN);
     }
