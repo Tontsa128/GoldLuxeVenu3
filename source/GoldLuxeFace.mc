@@ -28,6 +28,7 @@ class GoldLuxeFace extends WatchUi.WatchFace {
         subscribeNative(Complications.COMPLICATION_TYPE_HEART_RATE);
         subscribeNative(Complications.COMPLICATION_TYPE_CURRENT_TEMPERATURE);
         subscribeNative(Complications.COMPLICATION_TYPE_CURRENT_WEATHER);
+        subscribeNative(Complications.COMPLICATION_TYPE_NOTIFICATION_COUNT);
     }
 
     function onHide() {
@@ -199,13 +200,20 @@ class GoldLuxeFace extends WatchUi.WatchFace {
     }
 
     function readNotificationCount() {
+        // Prefer the live native complication so the display refreshes with its updates.
+        var value = getNativeValue(Complications.COMPLICATION_TYPE_NOTIFICATION_COUNT);
+        if (value != null) {
+            return value.format("%d");
+        }
+
+        // Fallback to the documented device setting if the complication has no value.
         try {
             var settings = System.getDeviceSettings();
             if (settings != null && settings.notificationCount != null) {
                 return settings.notificationCount.format("%d");
             }
         } catch (e) {
-            // Keep the display honest if the system does not expose the count.
+            // Keep the display honest if neither API exposes a value.
         }
         return "--";
     }
