@@ -7,7 +7,7 @@ Black-and-gold analog watch face source project for Garmin Venu 3 (454 × 454 AM
 - Local device date.
 - Steps from Garmin ActivityMonitor.
 - Battery percentage from Garmin SystemStats.
-- Active notification count from Garmin System DeviceSettings (message/notification indicator).
+- Active notification count from Garmin's native notification-count complication, with System.DeviceSettings.notificationCount as a fallback.
 - Heart rate from Garmin's native heart-rate complication.
 - Current weather condition and temperature from Garmin's native weather complications.
 - Missing or unavailable values display as -- or WX; no fabricated sample values are used.
@@ -21,7 +21,7 @@ This is a source project. It has **not yet been compiled, simulator-tested, or i
 | Item | Status |
 |---|---|
 | Source and Venu 3 target | Added |
-| Notification count | Uses official System.DeviceSettings.notificationCount |
+| Notification count | Uses official notification-count complication and System.DeviceSettings fallback |
 | Heart rate / weather | Uses native Garmin Complications API |
 | Steps / battery / date | Uses Garmin device APIs |
 | Compile and simulator test | Pending |
