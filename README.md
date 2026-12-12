@@ -1,44 +1,51 @@
 # GoldLuxe Venu 3
 
-Black-and-gold analog watch face source project for Garmin Venu 3 (product target: venu3).
+Black-and-gold analog watch face source project for Garmin Venu 3 (454 × 454 AMOLED).
 
-## Design
-- Deep black dial, restrained gold hour markers and hands.
-- Analog time remains the visual focus.
-- Compact panels for steps, calories, battery and date.
-- Heart rate and weather must come from real Garmin data; never invent values.
+## Features implemented in source
+- Analog clock with gold hour indices and hands.
+- Local device date.
+- Steps from Garmin ActivityMonitor.
+- Battery percentage from Garmin SystemStats.
+- Active notification count from Garmin System DeviceSettings (message/notification indicator).
+- Heart rate from Garmin's native heart-rate complication.
+- Current weather condition and temperature from Garmin's native weather complications.
+- Missing or unavailable values display as -- or WX; no fabricated sample values are used.
 
-## Implementation status
-This repository contains source code, not yet an installable IQ or PRG package.
+## Important notification detail
+The watch face displays Garmin's **active notification count**. This is the count exposed by the watch system, not a custom count limited to SMS or WhatsApp messages. The actual notifications shown depend on phone notification permissions and Garmin Connect notification settings.
 
-| Feature | Status |
+## Current verification status
+This is a source project. It has **not yet been compiled, simulator-tested, or installed on a physical Venu 3**. Do not treat it as a finished installable IQ/PRG package until those steps pass.
+
+| Item | Status |
 |---|---|
-| Analog clock / black-and-gold dial | Initial source |
-| Steps and calories | ActivityMonitor integration |
-| Battery | SystemStats integration |
-| Date | Device local time |
-| Heart rate | Not yet integrated; supported watch-face data source must be validated |
-| Weather | Not yet integrated; requires supported Garmin complication/data source |
-| SDK build / simulator test | Pending |
+| Source and Venu 3 target | Added |
+| Notification count | Uses official System.DeviceSettings.notificationCount |
+| Heart rate / weather | Uses native Garmin Complications API |
+| Steps / battery / date | Uses Garmin device APIs |
+| Compile and simulator test | Pending |
 | Real Venu 3 test | Pending |
+| Signed installable package | Pending |
 
-The numbers in the concept artwork are illustrative only. The watch face reads device data and shows -- when unavailable.
+## Build requirements
+Garmin's official workflow uses the Connect IQ SDK and Monkey C extension for Visual Studio Code on Windows, macOS or Linux.
 
-## Build
-Garmin's official workflow uses the Connect IQ SDK and Monkey C extension for Visual Studio Code on Windows, macOS or Linux. GitHub does not compile Monkey C by itself.
-
-1. Install Garmin Connect IQ SDK and Monkey C VS Code extension.
+1. Install the Connect IQ SDK and Garmin Monkey C VS Code extension.
 2. Open this repository as a project.
 3. Select Venu 3 (venu3) as the target.
 4. Build and run in the Garmin simulator.
-5. Test on a real Venu 3 before publishing.
+5. Install and test on a real Venu 3.
 
 A developer signing key is required for signed builds. Keep it private; never commit it to this public repository.
 
 ## Phone-only note
-The source can be edited from GitHub on a phone, but Garmin's official SDK workflow is desktop-based. A supported remote build runner or computer access is needed to produce and verify an installable package. Source code is not an installable watch face until a real build succeeds.
+The source can be reviewed and edited from GitHub on a phone, but Garmin's official SDK build workflow is desktop-based. A supported remote build runner or computer access is needed to produce and verify the installable package. I will not call source code an installable watch face until a real build succeeds.
 
 ## Official documentation
 - https://developer.garmin.com/connect-iq/overview/
-- https://developer.garmin.com/connect-iq/core-topics/your-first-app/
+- https://developer.garmin.com/connect-iq/sdk/
 - https://developer.garmin.com/connect-iq/core-topics/manifest-and-permissions/
+- https://developer.garmin.com/connect-iq/api-docs/Toybox/Complications.html
+- https://developer.garmin.com/connect-iq/api-docs/Toybox/System/DeviceSettings.html
+- https://developer.garmin.com/connect-iq/articles/device-reference/venu3.html
