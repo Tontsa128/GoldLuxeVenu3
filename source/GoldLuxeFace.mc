@@ -1,4 +1,3 @@
-using Toybox.ActivityMonitor;
 using Toybox.Complications;
 using Toybox.Graphics;
 using Toybox.Lang;
@@ -26,8 +25,11 @@ class GoldLuxeFace extends WatchUi.WatchFace {
         Complications.registerComplicationChangeCallback(
             self.method(:onComplicationChanged));
         subscribeNative(Complications.COMPLICATION_TYPE_HEART_RATE);
+        subscribeNative(Complications.COMPLICATION_TYPE_STEPS);
+        subscribeNative(Complications.COMPLICATION_TYPE_BATTERY);
         subscribeNative(Complications.COMPLICATION_TYPE_CURRENT_TEMPERATURE);
         subscribeNative(Complications.COMPLICATION_TYPE_CURRENT_WEATHER);
+        subscribeNative(Complications.COMPLICATION_TYPE_NOTIFICATION_COUNT);
     }
 
     function onHide() {
@@ -195,43 +197,42 @@ class GoldLuxeFace extends WatchUi.WatchFace {
         if (value == null) {
             return weatherConditionLabel();
         }
-        return weatherConditionLabel() + " " + value.format("%d") + "C";
+        return weatherConditionLabel() + " " + value.format("%.0f") + "C";
     }
 
     function readNotificationCount() {
+        // Prefer the live native complication so the display refreshes with its updates.
+        var value = getNativeValue(Complications.COMPLICATION_TYPE_NOTIFICATION_COUNT);
+        if (value != null) {
+            return value.format("%d");
+        }
+
+        // Fallback to the documented device setting if the complication has no value.
         try {
             var settings = System.getDeviceSettings();
             if (settings != null && settings.notificationCount != null) {
                 return settings.notificationCount.format("%d");
             }
         } catch (e) {
-            // Keep the display honest if the system does not expose the count.
+            // Keep the display honest if neither API exposes a value.
         }
         return "--";
     }
 
     function readSteps() {
-        try {
-            var info = ActivityMonitor.getInfo();
-            if (info != null && info.steps != null) {
-                return info.steps.format("%d");
-            }
-        } catch (e) {
-            // Activity tracking may be disabled or temporarily unavailable.
+        var value = getNativeValue(Complications.COMPLICATION_TYPE_STEPS);
+        if (value == null) {
+            return "--";
         }
-        return "--";
+        return value.format("%d");
     }
 
     function readBattery() {
-        try {
-            var stats = System.getSystemStats();
-            if (stats != null && stats.battery != null) {
-                return stats.battery.format("%d") + "%";
-            }
-        } catch (e) {
-            // Battery data may be unavailable in the simulator.
+        var value = getNativeValue(Complications.COMPLICATION_TYPE_BATTERY);
+        if (value == null) {
+            return "--";
         }
-        return "--";
+        return value.format("%d") + "%";
     }
 
     function drawMetrics(dc, cx, cy, radius) {
@@ -242,7 +243,7 @@ class GoldLuxeFace extends WatchUi.WatchFace {
         drawMetric(dc, cx - radius * 0.48, cy + radius * 0.61,
             "STEPS", readSteps(), WHITE);
         drawMetric(dc, cx + radius * 0.48, cy + radius * 0.61,
-            "MESSAGES", readNotificationCount(), GREEN);
+            "NOTIFS", readNotificationCount(), GREEN);
         drawMetric(dc, cx, cy + radius * 0.78,
             "BATTERY", readBattery(), GREEN);
     }
