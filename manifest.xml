@@ -7,6 +7,9 @@
         entry="GoldLuxeApp"
         minApiLevel="4.2.0"
         version="0.1.0">
+        <iq:permissions>
+            <iq:uses-permission id="ComplicationSubscriber"/>
+        </iq:permissions>
         <iq:products>
             <iq:product id="venu3"/>
         </iq:products>
