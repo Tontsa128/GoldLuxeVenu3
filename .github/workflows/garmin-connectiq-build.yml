@@ -1,0 +1,51 @@
+name: Garmin Connect IQ build
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main, "fix/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-venu3:
+    name: Compile GoldLuxe for Venu 3
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Install Connect IQ SDK 9.3.1
+        uses: DuckSoft/setup-connectiq-actions@v1
+        with:
+          sdk-version: "9.3.1"
+          install-devices: "true"
+
+      - name: Create temporary CI signing key
+        run: |
+          openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:4096 -out "$RUNNER_TEMP/ci-key.pem"
+          openssl pkcs8 -topk8 -inform PEM -outform DER -in "$RUNNER_TEMP/ci-key.pem" -out "$RUNNER_TEMP/ci-key.der" -nocrypt
+
+      - name: Compile for Garmin Venu 3
+        run: |
+          mkdir -p build
+          monkeyc --version
+          monkeyc -f monkey.jungle -d venu3 -o build/GoldLuxeVenu3.prg -y "$RUNNER_TEMP/ci-key.der" -w
+
+      - name: Upload compiled PRG
+        uses: actions/upload-artifact@v4
+        with:
+          name: GoldLuxeVenu3-PRG
+          path: build/GoldLuxeVenu3.prg
+          if-no-files-found: error
+          retention-days: 7
