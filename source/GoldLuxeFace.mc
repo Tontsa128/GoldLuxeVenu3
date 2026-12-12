@@ -1,4 +1,5 @@
 using Toybox.ActivityMonitor;
+using Toybox.Complications;
 using Toybox.Graphics;
 using Toybox.Lang;
 using Toybox.Math;
@@ -14,6 +15,7 @@ class GoldLuxeFace extends WatchUi.WatchFace {
     const BLACK = 0x050505;
     const WHITE = 0xF4F1E8;
     const MUTED = 0x8C8069;
+    const GREEN = 0x79C879;
 
     function initialize() {
         WatchFace.initialize();
@@ -33,6 +35,7 @@ class GoldLuxeFace extends WatchUi.WatchFace {
         dc.setColor(MUTED, BLACK);
         dc.drawCircle(cx, cy, radius - 14);
 
+        // Gold hour indices
         for (var i = 0; i < 12; i += 1) {
             var angle = (i * 30 - 90) * 0.0174533;
             var outer = radius - 25;
@@ -90,44 +93,91 @@ class GoldLuxeFace extends WatchUi.WatchFace {
         return names[month - 1];
     }
 
-    function drawMetrics(dc, cx, cy, radius) {
-        var steps = "--";
-        var calories = "--";
-        var battery = "--";
-
+    // Native Garmin complications are the supported source for live HR and weather.
+    // Null/unavailable values are displayed as --; no values are fabricated.
+    function getNativeValue(complicationType) {
         try {
-            var info = ActivityMonitor.getInfo();
-            if (info != null) {
-                if (info.steps != null) {
-                    steps = info.steps.format("%d");
-                }
-                if (info.calories != null) {
-                    calories = info.calories.format("%d");
-                }
+            var id = new Complications.Id(complicationType);
+            var complication = Complications.getComplication(id);
+            if (complication != null) {
+                return complication.value;
             }
         } catch (e) {
-            // Unavailable device values remain visibly unavailable.
+            // The system may not currently have a value for this complication.
         }
+        return null;
+    }
 
+    function readHeartRate() {
+        var value = getNativeValue(Complications.COMPLICATION_TYPE_HEART_RATE);
+        if (value == null) {
+            return "--";
+        }
+        return value.format("%d");
+    }
+
+    function readTemperature() {
+        var value = getNativeValue(Complications.COMPLICATION_TYPE_CURRENT_TEMPERATURE);
+        if (value == null) {
+            return "--";
+        }
+        return value.format("%d") + " C";
+    }
+
+    function readNotificationCount() {
+        try {
+            var settings = System.getDeviceSettings();
+            if (settings != null && settings.notificationCount != null) {
+                return settings.notificationCount.format("%d");
+            }
+        } catch (e) {
+            // Keep the display honest if the system does not expose the count.
+        }
+        return "--";
+    }
+
+    function readSteps() {
+        try {
+            var info = ActivityMonitor.getInfo();
+            if (info != null && info.steps != null) {
+                return info.steps.format("%d");
+            }
+        } catch (e) {
+            // Activity tracking may be disabled or temporarily unavailable.
+        }
+        return "--";
+    }
+
+    function readBattery() {
         try {
             var stats = System.getSystemStats();
             if (stats != null && stats.battery != null) {
-                battery = stats.battery.format("%d") + "%";
+                return stats.battery.format("%d") + "%";
             }
-        } catch (e2) {
-            // Simulator may not provide battery data.
+        } catch (e) {
+            // Battery data may be unavailable in the simulator.
         }
-
-        drawMetric(dc, cx - radius * 0.49, cy + radius * 0.31, "STEPS", steps);
-        drawMetric(dc, cx + radius * 0.49, cy + radius * 0.31, "KCAL", calories);
-        drawMetric(dc, cx, cy + radius * 0.63, "BATTERY", battery);
+        return "--";
     }
 
-    function drawMetric(dc, x, y, label, value) {
+    function drawMetrics(dc, cx, cy, radius) {
+        drawMetric(dc, cx - radius * 0.48, cy + radius * 0.31,
+            "HEART", readHeartRate(), GOLD);
+        drawMetric(dc, cx + radius * 0.48, cy + radius * 0.31,
+            "WEATHER", readTemperature(), GOLD);
+        drawMetric(dc, cx - radius * 0.48, cy + radius * 0.61,
+            "STEPS", readSteps(), WHITE);
+        drawMetric(dc, cx + radius * 0.48, cy + radius * 0.61,
+            "MESSAGES", readNotificationCount(), GREEN);
+        drawMetric(dc, cx, cy + radius * 0.78,
+            "BATTERY", readBattery(), GREEN);
+    }
+
+    function drawMetric(dc, x, y, label, value, valueColor) {
         dc.setColor(MUTED, BLACK);
         dc.drawText(x, y, Graphics.FONT_XTINY, label,
             Graphics.TEXT_JUSTIFY_CENTER);
-        dc.setColor(WHITE, BLACK);
+        dc.setColor(valueColor, BLACK);
         dc.drawText(x, y + 15, Graphics.FONT_SMALL, value,
             Graphics.TEXT_JUSTIFY_CENTER);
     }
