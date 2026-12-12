@@ -22,7 +22,7 @@ class GoldLuxeFace extends WatchUi.WatchFace {
         WatchFace.initialize();
     }
 
-    function onStart(state) {
+    function onShow() {
         Complications.registerComplicationChangeCallback(
             self.method(:onComplicationChanged));
         subscribeNative(Complications.COMPLICATION_TYPE_HEART_RATE);
@@ -30,7 +30,7 @@ class GoldLuxeFace extends WatchUi.WatchFace {
         subscribeNative(Complications.COMPLICATION_TYPE_CURRENT_WEATHER);
     }
 
-    function onStop(state) {
+    function onHide() {
         Complications.unsubscribeFromAllUpdates();
     }
 
