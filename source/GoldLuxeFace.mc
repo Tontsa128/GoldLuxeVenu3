@@ -7,6 +7,7 @@ using Toybox.System;
 using Toybox.Time;
 using Toybox.Time.Gregorian;
 using Toybox.WatchUi;
+using Toybox.Weather;
 
 class GoldLuxeFace extends WatchUi.WatchFace {
 
@@ -19,6 +20,30 @@ class GoldLuxeFace extends WatchUi.WatchFace {
 
     function initialize() {
         WatchFace.initialize();
+    }
+
+    function onStart(state) {
+        Complications.registerComplicationChangeCallback(
+            self.method(:onComplicationChanged));
+        subscribeNative(Complications.COMPLICATION_TYPE_HEART_RATE);
+        subscribeNative(Complications.COMPLICATION_TYPE_CURRENT_TEMPERATURE);
+        subscribeNative(Complications.COMPLICATION_TYPE_CURRENT_WEATHER);
+    }
+
+    function onStop(state) {
+        Complications.unsubscribeFromAllUpdates();
+    }
+
+    function subscribeNative(complicationType) {
+        try {
+            Complications.subscribeToUpdates(new Complications.Id(complicationType));
+        } catch (e) {
+            // Unsupported or unavailable native complication remains -- on screen.
+        }
+    }
+
+    function onComplicationChanged(complicationId) {
+        WatchUi.requestUpdate();
     }
 
     function onUpdate(dc) {
@@ -116,12 +141,61 @@ class GoldLuxeFace extends WatchUi.WatchFace {
         return value.format("%d");
     }
 
+    function weatherConditionLabel() {
+        var condition = getNativeValue(Complications.COMPLICATION_TYPE_CURRENT_WEATHER);
+        if (condition == null) {
+            return "--";
+        }
+        if (condition == Weather.CONDITION_CLEAR || condition == Weather.CONDITION_FAIR ||
+            condition == Weather.CONDITION_MOSTLY_CLEAR) {
+            return "CLEAR";
+        }
+        if (condition == Weather.CONDITION_PARTLY_CLOUDY ||
+            condition == Weather.CONDITION_PARTLY_CLEAR ||
+            condition == Weather.CONDITION_THIN_CLOUDS) {
+            return "PARTLY";
+        }
+        if (condition == Weather.CONDITION_MOSTLY_CLOUDY ||
+            condition == Weather.CONDITION_CLOUDY) {
+            return "CLOUDY";
+        }
+        if (condition == Weather.CONDITION_RAIN ||
+            condition == Weather.CONDITION_LIGHT_RAIN ||
+            condition == Weather.CONDITION_HEAVY_RAIN ||
+            condition == Weather.CONDITION_DRIZZLE ||
+            condition == Weather.CONDITION_SHOWERS ||
+            condition == Weather.CONDITION_LIGHT_SHOWERS ||
+            condition == Weather.CONDITION_HEAVY_SHOWERS) {
+            return "RAIN";
+        }
+        if (condition == Weather.CONDITION_SNOW ||
+            condition == Weather.CONDITION_LIGHT_SNOW ||
+            condition == Weather.CONDITION_HEAVY_SNOW ||
+            condition == Weather.CONDITION_FLURRIES) {
+            return "SNOW";
+        }
+        if (condition == Weather.CONDITION_WINDY ||
+            condition == Weather.CONDITION_SQUALL) {
+            return "WIND";
+        }
+        if (condition == Weather.CONDITION_THUNDERSTORMS ||
+            condition == Weather.CONDITION_SCATTERED_THUNDERSTORMS ||
+            condition == Weather.CONDITION_CHANCE_OF_THUNDERSTORMS) {
+            return "STORM";
+        }
+        if (condition == Weather.CONDITION_FOG ||
+            condition == Weather.CONDITION_MIST) {
+            return "FOG";
+        }
+        return "WX";
+    }
+
     function readTemperature() {
         var value = getNativeValue(Complications.COMPLICATION_TYPE_CURRENT_TEMPERATURE);
         if (value == null) {
-            return "--";
+            return weatherConditionLabel();
         }
-        return value.format("%d") + " C";
+        return weatherConditionLabel() + " " + value.format("%d") + "C";
     }
 
     function readNotificationCount() {
