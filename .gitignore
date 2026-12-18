@@ -1,0 +1,24 @@
+# Garmin Connect IQ signing keys — NEVER commit these.
+# The developer key identifies you as the app publisher; if it leaks,
+# anyone can publish updates as you, and losing it means you cannot
+# update the app in the Connect IQ store.
+*.der
+developer_key*
+*.key
+
+# Connect IQ build output
+bin/
+gen/
+*.prg
+*.iq
+*.prg.debug.xml
+
+# Eclipse / VS Code local settings
+.settings/
+.project
+.classpath
+.vscode/
+
+# OS / editor noise
+.DS_Store
+*.log
